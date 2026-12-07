@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: sender
+  datasource:
+    url: jdbc:sqlite:./sender.db
+  sql:
+    init:
+      mode: always
+
+sender:
+  storage:
+    directory: ./data/reports

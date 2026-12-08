@@ -6,7 +6,25 @@ spring:
   sql:
     init:
       mode: always
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
 sender:
   storage:
     directory: ./data/reports
+  mail:
+    from: ${SMTP_FROM:reports@example.test}
+  bitrix:
+    webhook-url: ${BITRIX_WEBHOOK_URL:http://localhost:9001/bitrix/im.disk.file.commit}
+    timeout-seconds: 10
+  worker:
+    poll-interval-ms: 2000
+    max-attempts: 3
+    retry-delay-seconds: 5

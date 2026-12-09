@@ -14,6 +14,7 @@ import java.io.ByteArrayOutputStream;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.io.UncheckedIOException;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
@@ -114,7 +115,7 @@ public class ReportService {
                     headers.size()
             );
 
-        } catch (IOException | IllegalStateException exception) {
+        } catch (IOException | UncheckedIOException | IllegalStateException exception) {
             throw new IllegalArgumentException("Не удалось разобрать CSV", exception);
         }
     }

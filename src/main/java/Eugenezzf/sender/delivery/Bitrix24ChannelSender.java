@@ -23,16 +23,22 @@ public class Bitrix24ChannelSender implements ChannelSender {
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
     private final String webhookUrl;
+    private final boolean mockEnabled;
+    private final boolean failBitrix;
 
      public Bitrix24ChannelSender(
             ObjectMapper objectMapper,
-            @Value ("${sender.bitrix.webhook-url:http://localhost:9001/bitrix/im.disk.file.commit}") String webhookUrl,
-            @Value("${sender.bitrix.timeout-seconds:10}") int timeoutSeconds
+            @Value("${sender.bitrix.webhook-url:http://localhost:9001/rest/1/secret/im.v2.File.upload}") String webhookUrl,
+            @Value("${sender.bitrix.timeout-seconds:10}") int timeoutSeconds,
+            @Value("${sender.mock.enabled:false}") boolean mockEnabled,
+            @Value("${sender.mock.fail-bitrix:false}") boolean failBitrix
     ) {
         this.objectMapper = objectMapper;
         this.webhookUrl = webhookUrl;
+        this.mockEnabled = mockEnabled;
+        this.failBitrix = failBitrix;
 
-         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(Duration.ofSeconds(timeoutSeconds));
         requestFactory.setReadTimeout(Duration.ofSeconds(timeoutSeconds));
         this.restClient = RestClient.builder()
@@ -46,6 +52,12 @@ public class Bitrix24ChannelSender implements ChannelSender {
     }
     @Override
     public DeliveryResult send(DeliveryRequest request) {
+        if (mockEnabled) {
+            if (failBitrix) {
+                throw new IllegalStateException("Mock Bitrix24 error: 503 сервис недоступен");
+            }
+            return new DeliveryResult("mock-bitrix-" + java.util.UUID.randomUUID());
+        }
         String encodedFile = Base64.getEncoder().encodeToString(request.xlsxContent());
         Map<String, Object> payload = Map.of(
                 "dialogId", request.destination(),

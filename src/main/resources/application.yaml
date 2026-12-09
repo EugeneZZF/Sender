@@ -22,9 +22,13 @@ sender:
   mail:
     from: ${SMTP_FROM:reports@example.test}
   bitrix:
-    webhook-url: ${BITRIX_WEBHOOK_URL:http://localhost:9001/bitrix/im.disk.file.commit}
+    webhook-url: ${BITRIX_WEBHOOK_URL:http://localhost:9001/rest/1/secret/im.v2.File.upload}
     timeout-seconds: 10
   worker:
     poll-interval-ms: 2000
     max-attempts: 3
     retry-delay-seconds: 5
+  mock:
+    enabled: ${SENDER_MOCK_ENABLED:true}
+    fail-email: ${SENDER_MOCK_FAIL_EMAIL:false}
+    fail-bitrix: ${SENDER_MOCK_FAIL_BITRIX:false}

@@ -18,14 +18,20 @@ public class EmailChannelSender implements ChannelSender{
 
     private final JavaMailSender mailSender;
     private final String fromAddress;
+    private final boolean mockEnabled;
+    private final boolean failEmail;
 
 
     public EmailChannelSender(
-        JavaMailSender mailSender,
-        @Value("${sender.mail.from:reports@example.test}") String fromAddress
+            JavaMailSender mailSender,
+            @Value("${sender.mail.from:reports@example.test}") String fromAddress,
+            @Value("${sender.mock.enabled:false}") boolean mockEnabled,
+            @Value("${sender.mock.fail-email:false}") boolean failEmail
     ) {
         this.mailSender = mailSender;
         this.fromAddress = fromAddress;
+        this.mockEnabled = mockEnabled;
+        this.failEmail = failEmail;
     }
 
     @Override
@@ -33,8 +39,14 @@ public class EmailChannelSender implements ChannelSender{
         return DeliveryChannel.EMAIL;
     }
 
-    @Override 
-    public  DeliveryResult send(DeliveryRequest request){
+    @Override
+    public DeliveryResult send(DeliveryRequest request) {
+        if (mockEnabled) {
+            if (failEmail) {
+                throw new IllegalStateException("Mock SMTP error: 451 почтовый сервер недоступен");
+            }
+            return new DeliveryResult("mock-email-" + java.util.UUID.randomUUID());
+        }
         try{
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message,true,"UTF-8");
